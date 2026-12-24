@@ -20,7 +20,7 @@ const obligo = $(".obligo");
 obligo.addEventListener("change", () => {
   const old = obligo.querySelector("[value='7.2']").checked, sell = obligo.querySelector("[value=sell]").checked, no = sell && !old;
   obligo.classList.toggle("no", no);
-  obligo.parentElement.dataset.bg = no ? "#FFB9AB" : "#C9EFDB";
+  obligo.parentElement.dataset.bg = no ? "#FFDDD5" : "#DDF4E8";
   dispatchEvent(new Event("scroll")); // repaint
   const ball = obligo.querySelector(".road .marble");
   ball.style.animation = "none"; void ball.offsetWidth; ball.style.animation = ""; // send the marble again
@@ -174,6 +174,7 @@ obligo.addEventListener("change", () => {
   const orbis = $(".orbis").parentElement, track = $(".offers"), offers = $$(".offer"), how = $(".how"), steps = $$(".stairs li"), ball = $("#roller"), paper = $("#paper"), tones = $$("[data-bg]");
   const panels = $$(".panel, .pin > .scene"), lastPanel = $("#contact .panel");
   const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const blend = (a, b, k) => mix(mix(a, b, k), [255, 255, 255], 2.4 * k * (1 - k)); // through light, or yellow into blue turns khaki
   let due = false;
   function place() {
     due = false;
@@ -192,9 +193,9 @@ obligo.addEventListener("change", () => {
     ball.style.transform = `translate(${x - d / 2}px, ${y - d / 2}px) rotate(${t * 200}deg)`;
     // One background for everything on the paper: it melts from each section's colour into the next
     let tone = parse(tones[0].dataset.bg);
-    for (const el of tones.slice(1)) tone = mix(tone, parse(el.dataset.bg), smooth((vh * .85 - el.getBoundingClientRect().top) / (vh * .6)));
-    tone = mix(tone, parse("#FFC21F"), smooth((vh * 1.45 - paper.getBoundingClientRect().bottom) / (vh * .4))); // meets the last 3D view
-    paper.style.backgroundColor = `rgb(${tone.map(Math.round)})`;
+    for (const el of tones.slice(1)) tone = blend(tone, parse(el.dataset.bg), smooth((vh * .85 - el.getBoundingClientRect().top) / (vh * .6)));
+    tone = blend(tone, parse("#FFDF85"), smooth((vh * 1.45 - paper.getBoundingClientRect().bottom) / (vh * .4))); // meets the last 3D view
+    paper.style.setProperty("--tone", `rgb(${tone.map(Math.round)})`);
     // Pinned panels hand over to each other instead of sliding past
     for (const p of panels) {
       const r = p.parentElement.getBoundingClientRect(), pinned = p.classList.contains("panel") || !narrow.matches;

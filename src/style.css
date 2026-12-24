@@ -1,12 +1,12 @@
 :root {
-  --yellow: #FFC21F; --ink: #17122B; --blue: #1557C0; --pink: #FF9EC4; --green: #0B7A55; --violet: #5B3FD1; --red: #C32408;
+  --sun: #FFDF85; --yellow: #FFC21F; --ink: #17122B; --blue: #1557C0; --pink: #FF9EC4; --green: #0B7A55; --violet: #5B3FD1; --red: #C32408;
   --display: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
   --gutter: clamp(1.25rem, 5vw, 5rem);
   color-scheme: only light; /* the 3D world cannot go dark, so the text must not either */
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--yellow); color: var(--ink); font: 450 1.1875rem/1.5 "Sofia Sans Variable", system-ui, sans-serif; }
+body { margin: 0; background: var(--sun); color: var(--ink); font: 500 1.25rem/1.5 "Sofia Sans Variable", system-ui, sans-serif; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .16em; }
@@ -56,8 +56,9 @@ main, footer { position: relative; z-index: 1; }
 .flat #world, .flat #play { display: none; }
 
 /* Everything between the first and last 3D view sits on one sheet, whose colour is set in scenes.js */
-#paper { position: relative; background: var(--yellow); }
-#paper::before, #paper::after { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 45vh; background: linear-gradient(#FFC21F00, #FFC21F); pointer-events: none; }
+@property --tone { syntax: "<color>"; inherits: false; initial-value: #FFDF85; } /* not inherited, so a scroll does not restyle the whole page */
+#paper { position: relative; --tone: var(--sun); background: var(--tone); }
+#paper::before, #paper::after { content: ""; --tone: inherit; position: absolute; left: 0; right: 0; bottom: 100%; height: 45vh; background: linear-gradient(transparent, var(--tone)); pointer-events: none; }
 #paper::after { bottom: auto; top: 100%; transform: scaleY(-1); }
 section { position: relative; padding: clamp(5rem, 11vw, 10rem) var(--gutter); }
 .work { padding-bottom: 0; }
@@ -70,7 +71,7 @@ section { position: relative; padding: clamp(5rem, 11vw, 10rem) var(--gutter); }
 .say { display: grid; gap: 1.25rem; justify-items: start; }
 .say > p:not(.note) { font-size: 1.3rem; line-height: 1.4; max-width: 27rem; }
 .say .links { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-weight: 750; }
-.note { max-width: 25rem; font-size: 1rem; }
+.note { max-width: 25rem; font-size: 1.0625rem; }
 .pick { display: flex; flex-wrap: wrap; gap: .5rem; }
 .pick button { padding: .8rem 1.15rem; }
 .pick [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -126,7 +127,7 @@ label input[type="radio"]:focus-visible + span { outline: 3px solid var(--blue);
 .offer h3 { font-size: clamp(2.75rem, 5.2vw, 5.5rem); }
 .offer h3 button { all: unset; cursor: pointer; transition: opacity .25s; }
 .offer h3 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
-.offer:not(.on) h3 button { opacity: .62; }
+.offer:not(.on) h3 button { opacity: .75; }
 .offer > p { max-width: 27rem; margin-top: .9rem; }
 .win { background: #fff; border-radius: 22px; padding: clamp(1.4rem, 3vw, 2.75rem); display: grid; gap: 1.25rem; align-content: start; }
 .win h4 { margin: 0; font: 900 clamp(2rem, 3vw, 2.9rem)/.9 var(--display); }
@@ -224,7 +225,7 @@ kbd { font: 900 1.6rem/1 var(--display); opacity: .75; }
   .panel, .hero .panel { justify-content: flex-end; width: 100%; height: 100svh; padding: 4rem var(--gutter) 1.75rem; gap: .7rem; }
   .chapter h2 { font-size: clamp(3.75rem, 18vw, 6.5rem); margin-bottom: .2rem; }
   .panel .name { font-size: 1.3rem; }
-  .panel p { font-size: 1.0625rem; line-height: 1.4; }
+  .panel p { font-size: 1.125rem; line-height: 1.4; }
   .panel .lede { font-size: 1.4rem; line-height: 1.15; }
   .hero h1 { font-size: min(25vw, 14vh); }
   .clock span { display: none; }

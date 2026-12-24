@@ -5,19 +5,20 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const INK = "#17122B", PAPER = "#FFF6DC", RED = "#E5311A", YELLOW = "#FFC21F", BLUE = "#1557C0",
-  PINK = "#FF9EC4", GREEN = "#0B7A55", SKY = "#8CCBFF", VIOLET = "#5B3FD1", WHITE = "#FFFFFF";
+  PINK = "#FF9EC4", GREEN = "#0B7A55", SKY = "#8CCBFF", VIOLET = "#5B3FD1", WHITE = "#FFFFFF",
+  SUN = "#FFDF85"; // the page's own yellow, softer than the yellow things in it
 const LEN = 16, R = .72;
 
 export const CHAPTERS = [
-  { bg: YELLOW, a: BLUE, b: PINK },      // start
-  { bg: SKY, a: YELLOW, b: BLUE },       // it crashes
-  { bg: GREEN, a: YELLOW, b: SKY },    // it spends money
-  { bg: VIOLET, a: PINK, b: YELLOW },  // it runs wild code
-  { bg: BLUE, a: SKY, b: YELLOW },     // it has your database
-  { bg: PINK, a: VIOLET, b: BLUE },      // it forgets
-  { bg: "#FF8A3D", a: BLUE, b: YELLOW }, // it skips steps
+  { bg: SUN, a: BLUE, b: PINK },      // start
+  { bg: "#CFE5FF", a: YELLOW, b: BLUE },       // it crashes
+  { bg: "#CDEEDD", a: YELLOW, b: GREEN },    // it spends money
+  { bg: "#DFD8FF", a: PINK, b: YELLOW },  // it runs wild code
+  { bg: "#D6E4FF", a: BLUE, b: YELLOW },     // it has your database
+  { bg: "#FFD9E6", a: VIOLET, b: BLUE },      // it forgets
+  { bg: "#FFDCC4", a: BLUE, b: YELLOW }, // it skips steps
   { bg: INK, a: YELLOW, b: PINK },     // it burns cash
-  { bg: YELLOW, a: BLUE, b: GREEN },     // inbox
+  { bg: SUN, a: BLUE, b: GREEN },     // inbox
 ];
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -35,7 +36,7 @@ const random = (seed) => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 // Everything low in the scene, or behind the text, sinks into the background colour.
 // uText: where the fade starts and ends in pixels, 1 if it runs up the screen, how strong it is.
-const shared = { uBg: { value: new THREE.Color(YELLOW) }, uTop: { value: 0 }, uText: { value: new THREE.Vector4() } };
+const shared = { uBg: { value: new THREE.Color(SUN) }, uTop: { value: 0 }, uText: { value: new THREE.Vector4() } };
 function material(color, options = {}) {
   const m = new (options.roughness ? THREE.MeshStandardMaterial : THREE.MeshLambertMaterial)({ color, ...options });
   m.onBeforeCompile = (shader) => {
@@ -480,7 +481,7 @@ export function createWorld(canvas) {
 
     const next = chapters[Math.min(i + 1, RUN.length - 1)];
     bg.copy(here.bg).lerp(next.bg, ease(seg(u, .72, .84)));
-    if (far) bg.set(YELLOW);
+    if (far) bg.set(SUN);
     shared.uBg.value.copy(bg);
     shared.uTop.value = look.y;
     const px1 = renderer.getPixelRatio();
