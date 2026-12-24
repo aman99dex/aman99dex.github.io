@@ -295,10 +295,10 @@ function slabs(g, pts, c) {
   }
 }
 
-function burst(parent) {
+function burst(parent, shape, colours = [WHITE, RED, RED, RED]) {
   const rnd = random(77), pieces = [];
   for (let i = 0; i < 22; i++) {
-    const m = live(mesh(new THREE.TetrahedronGeometry(.22 + rnd() * .32), i % 4 ? RED : WHITE, parent));
+    const m = live(mesh(shape ?? new THREE.TetrahedronGeometry(.22 + rnd() * .32), colours[i % colours.length], parent));
     pieces.push({ m, v: [(rnd() - .5) * 9, 3 + rnd() * 6, (rnd() - .5) * 9], w: rnd() * 12 });
   }
   return (x, y, z, k) => pieces.forEach(({ m, v, w }) => {
@@ -319,6 +319,36 @@ function marbleSkin() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+// Things the player throws at the marble. Each update takes k, 0 to 1 through the effect.
+function weapons(scene) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const road = new THREE.Group(), cage = new THREE.Group(), arm = new THREE.Group();
+  g.add(road, cage);
+  for (const z of [-1.6, 1.6]) box(.5, 2.6, .5, INK, road, 1.9, 1.3, z);
+  arm.position.set(1.9, 0, 0);
+  road.add(arm);
+  for (let i = 0; i < 7; i++) for (const y of [.75, 1.7]) box(.3, .55, .4, i % 2 ? WHITE : RED, arm, 0, y, -1.2 + i * .4);
+  const lampSkin = material(RED);
+  for (const z of [-1.6, 1.6]) mesh(new THREE.SphereGeometry(.4, 20, 14), lampSkin, road, 1.9, 2.9, z);
+  const w = 3.6, h = w / 2;
+  for (const a of [-h, h]) for (const b of [-h, h]) { box(w, .16, .16, WHITE, cage, 0, h + a, b); box(.16, w, .16, WHITE, cage, a, h, b); box(.16, .16, w, WHITE, cage, a, h + b, 0); }
+  mesh(new THREE.BoxGeometry(w, w, w), material(SKY, { transparent: true, opacity: .25, depthWrite: false }), cage, 0, h, 0).castShadow = false;
+  const coins = burst(scene, new THREE.CylinderGeometry(.42, .42, .14, 24), [YELLOW, "#E59A00"]);
+  return (name, k, at, turn) => {
+    g.position.copy(at); g.position.y -= R;
+    g.rotation.y = turn;
+    road.visible = name === "block"; cage.visible = name === "code";
+    const drop = 12 * (1 - ease(seg(k, 0, .14)));
+    road.position.y = drop; cage.position.y = drop + 14 * ease(seg(k, .86, 1));
+    const ok = k > .6;
+    lampSkin.color.set(ok ? "#3BE08F" : RED);
+    arm.position.y = ok ? 5 * ease(seg(k, .66, .95)) : 0;
+    arm.visible = k < .93;
+    coins(at.x, at.y, at.z, name === "cash" ? clamp(k * 3.5) : 0);
+  };
 }
 
 export function createWorld(canvas) {
@@ -366,12 +396,12 @@ export function createWorld(canvas) {
 
   const marble = mesh(new THREE.SphereGeometry(R, 48, 32), material(WHITE, { map: marbleSkin(), roughness: .25 }), scene);
   const orbs = MEMORIES.map(([, colour]) => mesh(new THREE.SphereGeometry(.2, 20, 14), colour, scene));
-  const shards = burst(scene);
+  const shards = burst(scene), attack = weapons(scene), wreck = new THREE.Vector3();
   const ray = new THREE.Raycaster();
   const view = { w: 1, h: 1, narrow: false }, look = new THREE.Vector3(), target = new THREE.Vector3();
   const last = new THREE.Vector3(), step = new THREE.Vector3(), axis = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const bg = new THREE.Color(), lit = new THREE.Color("#3BE08F"), unlit = new THREE.Color("#D9CFB4");
-  let killed = -1, placed = false, sharp = 1, slow = 0, seen = 0, odd = false;
+  let killed = -1, forGood = false, placed = false, sharp = 1, slow = 0, seen = 0, odd = false;
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -388,7 +418,8 @@ export function createWorld(canvas) {
     seen = slow = 0;
   }
 
-  function frame(progress, time) {
+  // play: the game's current effect as { name, k }, or {} between effects. Left out while scrolling.
+  function frame(progress, time, play) {
     const i = clamp(Math.floor(progress), 0, RUN.length - 1), u = clamp(progress - i), here = chapters[i];
     // Neighbours need one update too, so their props rest in the right state
     chapters.forEach((c, n) => { if (Math.abs(n - i) === 1) c.update(n < i ? 1 : 0, time); c.g.visible = Math.abs(n - i) <= 2; c.light.color.copy(progress >= n - .02 ? lit : unlit); });
@@ -396,12 +427,25 @@ export function createWorld(canvas) {
     marble.position.set(at.s, (at.abs ?? heightAt(here.run.pts, at.s) + at.y) + R, at.t ?? 0);
     here.g.localToWorld(marble.position);
 
-    let shown = !at.hidden, lift = 0;
+    let shown = !at.hidden, lift = 0, scale = 1, spread = 1.35;
+    const base = axis.copy(marble.position).clone();
+    if (play) {
+      const { name, k = 0 } = play, hold = Math.sin(clamp(k) * Math.PI);
+      attack(name, k, base, here.g.rotation.y);
+      if (name === "code") {
+        const wild = Math.sqrt(hold);
+        marble.position.x += Math.sin(k * 41) * .95 * wild; marble.position.z += Math.sin(k * 53) * .95 * wild; marble.position.y += Math.abs(Math.sin(k * 30)) * 1.9 * wild;
+      }
+      if (name === "wipe") { spread += 9 * Math.sin(ease(k) * Math.PI); marble.rotateY(.35 * hold); }
+      if (name === "cash") scale = 1 - .5 * ease(seg(k, 0, .08)) * (1 - ease(seg(k, .92, 1)));
+    } else attack("", 0, base, 0);
+    marble.scale.setScalar(scale);
+    marble.position.y -= R * (1 - scale);
     if (killed >= 0) {
       const k = (time - killed) / 1.5;
-      if (k >= 1) killed = -1;
-      shards(marble.position.x, marble.position.y, marble.position.z, clamp(k / .75));
-      shown &&= k > .5;
+      if (k >= 1 && !forGood) killed = -1;
+      shards(wreck.x, wreck.y, wreck.z, clamp(k / .75));
+      shown &&= k > .5 && !forGood;
       const d = clamp((k - .5) / .5);
       lift = d < .65 ? 10 * (1 - (d / .65) ** 2) : 1.1 * Math.sin((d - .65) / .35 * Math.PI);
     } else shards(0, 0, 0, 0);
@@ -413,9 +457,9 @@ export function createWorld(canvas) {
     marble.visible = shown;
 
     orbs.forEach((orb, n) => {
-      const got = i > 5 || i === 5 && at.s > MEMORIES[n][0], angle = time * 1.7 + n * Math.PI * .4;
+      const got = play || i > 5 || i === 5 && at.s > MEMORIES[n][0], angle = time * 1.7 + n * Math.PI * .4;
       orb.visible = got && shown;
-      orb.position.set(marble.position.x + Math.cos(angle) * 1.35, marble.position.y + .35 + Math.sin(angle * 2) * .2, marble.position.z + Math.sin(angle) * 1.35);
+      orb.position.set(marble.position.x + Math.cos(angle) * spread, marble.position.y + .35 + Math.sin(angle * 2) * .2, marble.position.z + Math.sin(angle) * spread);
     });
 
     target.set(at.cam, heightAt(here.run.pts, at.cam), 0);
@@ -424,7 +468,7 @@ export function createWorld(canvas) {
     placed = true;
 
     const size = view.short ? 21 : view.narrow ? 19 : 15.5, half = size / 2, wide = half * view.w / view.h;
-    const px = view.narrow ? .5 : .7, py = view.short ? .32 - .07 * Math.min(progress, 1) : view.narrow ? .34 : .54;
+    const px = play || view.narrow ? .5 : .7, py = play ? .48 : view.short ? .32 - .07 * Math.min(progress, 1) : view.narrow ? .34 : .54;
     const sx = (px - .5) * 2 * wide, sy = (.5 - py) * 2 * half;
     Object.assign(camera, { left: -wide - sx, right: wide - sx, top: half - sy, bottom: -half - sy });
     camera.position.copy(look).add(axis.set(40, 34, 40));
@@ -440,6 +484,7 @@ export function createWorld(canvas) {
     const px1 = renderer.getPixelRatio();
     if (view.narrow) shared.uText.value.set(view.h * (view.short ? .56 : .44) * px1, view.h * (view.short ? .66 : .56) * px1, 1, 1);
     else shared.uText.value.set(Math.min(view.w * .42, 620) * px1, Math.min(view.w * .56, 860) * px1, 0, i ? 1 : ease(seg(u, .3, .8)));
+    if (play) shared.uText.value.w = 0;
     renderer.setClearColor(bg);
     renderer.shadowMap.needsUpdate = odd = !odd;
     renderer.render(scene, camera);
@@ -449,10 +494,11 @@ export function createWorld(canvas) {
 
   return {
     resize, frame, pace,
-    kill: (time) => { if (killed < 0) killed = time; },
+    kill: (time, end = false) => { if (killed < 0 || end) { killed = time; forGood = end; wreck.copy(marble.position); } },
+    settle: () => { placed = forGood = false; killed = -1; },
     hits(x, y) {
       ray.setFromCamera({ x: x / view.w * 2 - 1, y: 1 - y / view.h * 2 }, camera);
-      return ray.ray.distanceToPoint(marble.position) < R * 1.8;
+      return marble.visible && ray.ray.distanceToPoint(marble.position) < R * 2;
     },
   };
 }

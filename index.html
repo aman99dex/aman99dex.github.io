@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aman Gupta, AI agent engineer</title>
-<meta name="description" content="Aman Gupta builds AI agents that take a crash and keep going: durable runs, human approval, sandboxes, memory and evals, in Python and Go.">
+<title>Aman Gupta, freelance AI agent engineer</title>
+<meta name="description" content="Aman Gupta builds AI agents that take a crash and keep going: durable runs, human approval, sandboxes, memory and evals. Play the game and try to kill one, or hire him to build yours.">
 <meta name="theme-color" content="#FFC21F">
 <link rel="canonical" href="https://aman99dex.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aman99dex.github.io/">
-<meta property="og:title" content="Aman Gupta, AI agent engineer">
-<meta property="og:description" content="I build AI agents that take a crash and keep going.">
+<meta property="og:title" content="Can you kill my AI agent?">
+<meta property="og:description" content="You get 90 seconds and five ways to stop it. By Aman Gupta, who builds AI agents that take a crash and keep going.">
 <meta property="og:image" content="https://aman99dex.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A marble run in a toy city, with the words: Can you kill my agent?">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://aman99dex.github.io/#aman","name":"Aman Gupta","url":"https://aman99dex.github.io/","jobTitle":"AI agent engineer","sameAs":["https://github.com/aman99dex","https://www.linkedin.com/in/aman-kumar-gupta-2b294930b"],"knowsAbout":["AI agents","LangGraph","Temporal","Model Context Protocol","LLM evaluation"]},{"@type":"SoftwareSourceCode","name":"Durable Agent Team","codeRepository":"https://github.com/aman99dex/durable-agent-team","programmingLanguage":"Python","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"Agent Approval Gate","codeRepository":"https://github.com/aman99dex/agent-approval-gate","programmingLanguage":"Python","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"Agent Code Sandbox","codeRepository":"https://github.com/aman99dex/agent-code-sandbox","programmingLanguage":"Python","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"Postgres MCP","codeRepository":"https://github.com/aman99dex/postgres-mcp-raw","programmingLanguage":"Go","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"Agentic Memory","codeRepository":"https://github.com/aman99dex/Agentic_Memory","programmingLanguage":"Python","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"Trajectory Eval Gate","codeRepository":"https://github.com/aman99dex/trajectory-eval-gate","programmingLanguage":"Python","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"LLM Cost Gateway","codeRepository":"https://github.com/aman99dex/llm-cost-gateway","programmingLanguage":"Go","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"Orbis","codeRepository":"https://github.com/aman99dex/orbis","programmingLanguage":"Rust","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"Obligo","codeRepository":"https://github.com/aman99dex/Obligo","programmingLanguage":"Python","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"RelayMesh","codeRepository":"https://github.com/aman99dex/relaymesh","programmingLanguage":"Kotlin","author":{"@id":"https://aman99dex.github.io/#aman"}},{"@type":"SoftwareSourceCode","name":"p2p","codeRepository":"https://github.com/aman99dex/Decentralised-P2P-File-Sharing","programmingLanguage":"Go","author":{"@id":"https://aman99dex.github.io/#aman"}}]}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script type="module" src="/src/main.js"></script>
 </head>
@@ -28,8 +32,8 @@
     <header class="chapter hero"><div class="panel">
       <h1>Aman Gupta</h1>
       <p class="lede">I build AI agents that take a crash and keep going.</p>
-      <p>That marble is an agent. Scroll to run it past seven things that go wrong with them.</p>
-      <div class="actions"><button id="kill" type="button">Kill the agent</button><a class="button" href="#hire">Hire me</a></div>
+      <p>That marble is an agent. Scroll to run it past seven things that go wrong with them, or try to stop it yourself.</p>
+      <div class="actions"><button id="play" type="button">Try to kill it</button><a class="button" href="#hire">Hire me</a></div>
       <p id="deaths" role="status"></p>
     </div></header>
 
@@ -135,6 +139,33 @@
     </dl>
   </section>
 </main>
+
+<dialog id="game" aria-labelledby="game-title">
+  <div class="hud">
+    <p class="clock"><b id="left">90</b> <span>seconds left</span></p>
+    <progress id="course" max="1" value="0" aria-label="How far the agent has got"></progress>
+    <button id="sound" type="button" aria-pressed="false">Sound off</button>
+    <button id="leave" type="button">Leave</button>
+  </div>
+  <p id="news" role="status"></p>
+  <div id="weapons"></div>
+
+  <div class="card" id="intro">
+    <h2 id="game-title">Can you kill my agent?</h2>
+    <p>It has 90 seconds to reach the inbox. You have five ways to stop it, and it learns: each trick takes longer to reload every time you use it.</p>
+    <p class="best" id="best"></p>
+    <button id="begin" type="button" class="solid">Start</button>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <h2 id="verdict" tabindex="-1"></h2>
+    <p id="summary"></p>
+    <h3 id="saved-title">What kept it alive</h3>
+    <ul id="saved"></ul>
+    <div class="actions"><button id="share" type="button" class="solid">Share my score</button><button id="picture" type="button">Save picture</button><button id="again" type="button">Play again</button></div>
+    <p class="hireline"><a id="tell" href="#hire">Hire me to build one this hard to kill</a></p>
+  </div>
+</dialog>
 
 <footer id="contact">
   <div class="wrap">

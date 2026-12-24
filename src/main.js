@@ -2,6 +2,7 @@ import "@fontsource-variable/sofia-sans";
 import "@fontsource-variable/sofia-sans-extra-condensed";
 import "./style.css";
 import { createWorld } from "./world.js";
+import { setupGame } from "./play.js";
 
 const root = document.documentElement;
 const run = document.getElementById("run");
@@ -15,6 +16,8 @@ function start() {
 
   let progress = null, before = 0, deaths = 0, running = false, clock = 0;
   const say = document.getElementById("deaths");
+
+  const game = setupGame(world, canvas, () => clock);
 
   function wanted() {
     const y = scrollY;
@@ -32,11 +35,13 @@ function start() {
     const dt = Math.max(0, Math.min(now - before, 60)) / 1000;
     if (now - before < 200) world.pace(now - before);
     before = now;
-    if (!calm.matches || deaths) clock += dt;
+    if (!calm.matches || deaths || game.on()) clock += dt;
     const to = wanted();
     if (progress === null || calm.matches || Math.abs(to - progress) > 2.5) progress = to;
     else progress += (to - progress) * (1 - Math.exp(-dt * 7));
-    const { bg, text } = world.frame(progress, clock);
+    if (game.on()) progress = game.step(dt);
+    const { bg, text } = world.frame(progress, clock, game.on() ? game.effect() : undefined);
+    game.drawn();
     run.style.backgroundColor = bg;
     run.style.color = text;
     requestAnimationFrame(tick);
@@ -55,7 +60,6 @@ function start() {
     world.kill(clock);
     say.textContent = deaths === 1 ? "Killed once. It came back where it left off." : `Killed ${deaths} times. Still going.`;
   }
-  document.getElementById("kill").addEventListener("click", kill);
   run.addEventListener("click", (e) => { if (!e.target.closest("a, button") && world.hits(e.clientX, e.clientY)) kill(); });
   run.addEventListener("pointermove", (e) => { run.style.cursor = world.hits(e.clientX, e.clientY) ? "pointer" : ""; });
 }
