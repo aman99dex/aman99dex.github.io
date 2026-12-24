@@ -3,10 +3,13 @@ import "@fontsource-variable/sofia-sans-extra-condensed";
 import "./style.css";
 import { createWorld } from "./world.js";
 import { setupGame } from "./play.js";
+import "./scenes.js";
+import { lenis } from "./smooth.js";
 
 const root = document.documentElement;
 const run = document.getElementById("run");
 const canvas = document.getElementById("world");
+const footer = document.getElementById("contact");
 const sections = [...run.querySelectorAll(".chapter")];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -17,7 +20,7 @@ function start() {
   let progress = null, before = 0, deaths = 0, running = false, clock = 0;
   const say = document.getElementById("deaths");
 
-  const game = setupGame(world, canvas, () => clock);
+  const game = setupGame(world, canvas, () => clock, lenis);
 
   function wanted() {
     const y = scrollY;
@@ -30,28 +33,35 @@ function start() {
     }
   }
 
+  let lap = 0;
   function tick(now) {
     if (!running) return;
     const dt = Math.max(0, Math.min(now - before, 60)) / 1000;
     if (now - before < 200) world.pace(now - before);
     before = now;
     if (!calm.matches || deaths || game.on()) clock += dt;
-    const to = wanted();
-    if (progress === null || calm.matches || Math.abs(to - progress) > 2.5) progress = to;
+    const ending = run.getBoundingClientRect().bottom < 0 && !game.on();
+    if (ending && !calm.matches) lap = (lap + dt / 5) % 8.95; // the whole course, over and over
+    const to = ending ? calm.matches ? 8.6 : lap : wanted();
+    if (progress === null || calm.matches || ending || Math.abs(to - progress) > 2.5) progress = to;
     else progress += (to - progress) * (1 - Math.exp(-dt * 7));
     if (game.on()) progress = game.step(dt);
-    const { bg, text } = world.frame(progress, clock, game.on() ? game.effect() : undefined);
+    const { bg, text } = world.frame(progress, clock, game.on() ? game.effect() : undefined, ending ? 1 : 0);
     game.drawn();
-    run.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
     run.style.color = text;
     requestAnimationFrame(tick);
   }
 
-  new IntersectionObserver(([entry]) => {
+  const onScreen = new Set();
+  const watch = new IntersectionObserver((entries) => {
     const was = running;
-    running = entry.isIntersecting;
+    for (const e of entries) onScreen[e.isIntersecting ? "add" : "delete"](e.target);
+    running = onScreen.size > 0;
+    canvas.style.visibility = running ? "" : "hidden";
     if (running && !was) { before = performance.now(); requestAnimationFrame(tick); }
-  }).observe(run);
+  });
+  watch.observe(run); watch.observe(footer);
   new ResizeObserver(world.resize).observe(canvas);
   world.resize();
 

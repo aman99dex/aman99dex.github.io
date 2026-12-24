@@ -6,6 +6,7 @@
 <title>Aman Gupta, freelance AI agent engineer</title>
 <meta name="description" content="Aman Gupta builds AI agents that take a crash and keep going: durable runs, human approval, sandboxes, memory and evals. Play the game and try to kill one, or hire him to build yours.">
 <meta name="theme-color" content="#FFC21F">
+<meta name="darkreader-lock">
 <link rel="canonical" href="https://aman99dex.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aman99dex.github.io/">
@@ -23,61 +24,62 @@
 <body>
 <a class="skip" href="#hire">Skip the marble run</a>
 <nav aria-label="Main">
-  <ul><li><a href="#work">Work</a></li><li><a href="#hire">Freelance</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul><li><a href="#work">Work</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li><li><a class="hireme" href="#hire">Hire me</a></li></ul>
 </nav>
+
+<canvas id="world" aria-hidden="true"></canvas>
 
 <main>
   <div id="run">
-    <canvas id="world" aria-hidden="true"></canvas>
     <header class="chapter hero"><div class="panel">
       <h1>Aman Gupta</h1>
-      <p class="lede">I build AI agents that take a crash and keep going.</p>
-      <p>That marble is an agent. Scroll to run it past seven things that go wrong with them, or try to stop it yourself.</p>
-      <div class="actions"><button id="play" type="button">Try to kill it</button><a class="button" href="#hire">Hire me</a></div>
+      <p class="lede">I build AI agents that do your repetitive work, and ask before anything risky.</p>
+      <p>That marble is an agent. Scroll to see the seven things that go wrong with them, and what I built to stop each one.</p>
+      <div class="actions"><a class="button solid" href="#hire">Hire me</a><button id="play" type="button">Game: try to kill it</button></div>
       <p id="deaths" role="status"></p>
     </div></header>
 
     <article class="chapter"><div class="panel">
-      <h3>It crashes.</h3>
+      <h2>It crashes.</h2>
       <p class="name">So I built <a href="https://github.com/aman99dex/durable-agent-team">Durable Agent Team</a>.</p>
-      <p>Kill the worker in the middle of a job and another one picks up at the same step. A person signs off the result, and the approval only counts for the exact code they saw.</p>
-      <p class="proof">Proof: <a href="https://github.com/aman99dex/durable-agent-team/blob/main/tests/test_durability.py"><code>test_killed_worker_continues_at_the_same_node</code></a></p>
+      <p>If it stops halfway through a job, it carries on from the same step. A person signs off the result before it counts.</p>
+      <p class="proof"><a href="https://github.com/aman99dex/durable-agent-team/blob/main/tests/test_durability.py">See the test that proves it</a></p>
     </div></article>
     <article class="chapter"><div class="panel">
-      <h3>It spends money.</h3>
+      <h2>It spends money.</h2>
       <p class="name">So I built <a href="https://github.com/aman99dex/agent-approval-gate">Agent Approval Gate</a>.</p>
-      <p>It stops before anything risky, asks a person on Slack, and carries on days later from the same step. Click approve twice and it still sends once.</p>
-      <p class="proof">Proof: <a href="https://github.com/aman99dex/agent-approval-gate/blob/main/tests/test_gate.py"><code>test_double_approve_sends_once</code></a></p>
+      <p>It stops before anything risky and asks a person on Slack, even if the answer takes days. Click approve twice and it still sends once.</p>
+      <p class="proof"><a href="https://github.com/aman99dex/agent-approval-gate/blob/main/tests/test_gate.py">See the test that proves it</a></p>
     </div></article>
     <article class="chapter"><div class="panel">
-      <h3>It runs wild code.</h3>
+      <h2>It runs wild code.</h2>
       <p class="name">So I built <a href="https://github.com/aman99dex/agent-code-sandbox">Agent Code Sandbox</a>.</p>
-      <p>Code the AI wrote a second ago runs in a throwaway gVisor box: no network, no host files, hard limits. The test suite is a list of escape attempts.</p>
-      <p class="proof">Proof: <a href="https://github.com/aman99dex/agent-code-sandbox/blob/main/tests/test_escape.py"><code>test_escape_is_stopped</code></a></p>
+      <p>Code the AI writes runs in a locked box, away from your files and the internet. The tests are a list of escape attempts.</p>
+      <p class="proof"><a href="https://github.com/aman99dex/agent-code-sandbox/blob/main/tests/test_escape.py">See the test that proves it</a></p>
     </div></article>
     <article class="chapter"><div class="panel">
-      <h3>It has your database.</h3>
+      <h2>It has your database.</h2>
       <p class="name">So I built <a href="https://github.com/aman99dex/postgres-mcp-raw">Postgres MCP</a>.</p>
-      <p>A read-only agent can't write even if every check in my code fails, because Postgres itself says no. Written in Go straight on the protocol, with no SDK.</p>
-      <p class="proof">Proof: <a href="https://github.com/aman99dex/postgres-mcp-raw/blob/main/internal/pg/store_test.go"><code>TestReaderLoginIsTheBoundary</code></a></p>
+      <p>It can look but not touch. Even if every check in my code fails, the database itself says no.</p>
+      <p class="proof"><a href="https://github.com/aman99dex/postgres-mcp-raw/blob/main/internal/pg/store_test.go">See the test that proves it</a></p>
     </div></article>
     <article class="chapter"><div class="panel">
-      <h3>It forgets.</h3>
+      <h2>It forgets.</h2>
       <p class="name">So I built <a href="https://github.com/aman99dex/Agentic_Memory">Agentic Memory</a>.</p>
       <p>It saves every turn, replaces facts that changed, keeps the history, and never mixes up two projects. Watch the marble: what it picks up here stays with it.</p>
-      <p class="proof">Proof: <a href="https://github.com/aman99dex/Agentic_Memory/blob/main/tests/test_store.py"><code>test_supersede_keeps_history</code></a></p>
+      <p class="proof"><a href="https://github.com/aman99dex/Agentic_Memory/blob/main/tests/test_store.py">See the test that proves it</a></p>
     </div></article>
     <article class="chapter"><div class="panel">
-      <h3>It skips steps.</h3>
+      <h2>It skips steps.</h2>
       <p class="name">So I built <a href="https://github.com/aman99dex/trajectory-eval-gate">Trajectory Eval Gate</a>.</p>
-      <p>The right answer reached the wrong way is still a bug. This fails the pull request when an agent skips an approval or reorders its steps.</p>
-      <p class="proof">Proof: <a href="https://github.com/aman99dex/trajectory-eval-gate/blob/main/examples/refund_agent/BROKEN.md">three broken agents it catches</a></p>
+      <p>The right answer reached the wrong way is still a bug. This catches an agent that skips an approval, before it reaches your customers.</p>
+      <p class="proof"><a href="https://github.com/aman99dex/trajectory-eval-gate/blob/main/examples/refund_agent/BROKEN.md">See three broken agents it catches</a></p>
     </div></article>
     <article class="chapter"><div class="panel">
-      <h3>It burns cash.</h3>
+      <h2>It burns cash.</h2>
       <p class="name">So I built <a href="https://github.com/aman99dex/llm-cost-gateway">LLM Cost Gateway</a>.</p>
       <p>It routes, caches and prices every request. Then I measured what clever routing really saves. With a cheap model: about one coin off each stack.</p>
-      <p class="proof">Proof: <a href="https://github.com/aman99dex/llm-cost-gateway#does-routing-save-money">the numbers, including the bad ones</a></p>
+      <p class="proof"><a href="https://github.com/aman99dex/llm-cost-gateway#does-routing-save-money">See the numbers, including the bad ones</a></p>
     </div></article>
 
     <div class="chapter last"><div class="panel">
@@ -87,60 +89,141 @@
     </div></div>
   </div>
 
-  <section id="work" class="work" aria-labelledby="work-title">
-    <h2 id="work-title">More things I made</h2>
-    <div class="tiles">
-      <article class="tile orbis">
-        <div><h3><a href="https://github.com/aman99dex/orbis">Orbis</a></h3>
-        <p>Notes, drawings, PDFs and slides in one plain folder that you and your coding agents can both read. A desktop app in Rust for <a href="https://github.com/aman99dex/orbis/releases/latest">Windows, macOS and Linux</a>.</p></div>
-        <img src="/orbis.png" width="2040" height="1275" alt="Orbis showing a note with a table, tasks and a diagram" loading="lazy">
-      </article>
-      <article class="tile obligo"><h3><a href="https://github.com/aman99dex/Obligo">Obligo</a></h3>
-        <p>The same Redis can be fine as your cache and a legal problem as your product. This licence scanner knows the difference. Python, <a href="https://pypi.org/project/obligo/">on PyPI</a>.</p></article>
-      <article class="tile relay"><h3><a href="https://github.com/aman99dex/relaymesh">RelayMesh</a></h3>
-        <p>An encrypted Android messenger that hops phone to phone when there is no signal. Kotlin. Tested in CI, not yet on physical phones.</p></article>
-      <article class="tile p2p"><h3><a href="https://github.com/aman99dex/Decentralised-P2P-File-Sharing">p2p</a></h3>
-        <p>Read someone a short code and send them a folder. Anyone in between sees only ciphertext. Go.</p></article>
-    </div>
-  </section>
-
-  <section id="hire" class="hire" aria-labelledby="hire-title">
+  <div id="paper">
+  <section id="hire" class="hire" data-bg="#FFC21F" aria-labelledby="hire-title">
     <h2 id="hire-title">Hire me to build yours</h2>
     <p class="lede">I take freelance projects: AI agents that do the work inside the tools you already use, and ask a person before anything risky.</p>
-    <div class="offers">
-      <div><h3>Build an agent</h3><p>It reads your shared inbox or lead forms, looks up the answer, updates the CRM or sheet, opens the ticket, and drafts the reply.</p></div>
-      <div><h3>Fix the one you have</h3><p>It loses its place, sends things twice, or nobody can tell when it breaks. I add recovery, approvals and tests that catch it.</p></div>
-      <div><h3>Connect AI to your systems</h3><p>A safe door between a model and your database or internal tools, with limits the model can't talk its way around.</p></div>
-    </div>
-    <h3 class="how">How a project goes</h3>
-    <ol>
-      <li><b>You show me the mess.</b> A few real examples of the work, and the tools it touches.</li>
-      <li><b>We agree a fixed price.</b> You know what you get and what it costs before I start.</li>
-      <li><b>You watch it work.</b> I show it running on your examples early, then finish the hard cases.</li>
-      <li><b>You own it.</b> The code is yours, with notes on how to run it.</li>
-    </ol>
-    <div class="actions"><a class="button solid" href="#contact">Tell me about your project</a></div>
   </section>
 
-  <section id="about" class="about" aria-labelledby="about-title">
+  <div class="offers" data-bg="#D3E7FF"><div class="stage">
+    <div class="offer on">
+      <h3><button type="button">Build an agent</button></h3>
+      <p>It reads your shared inbox or lead forms, looks up the answer, updates the CRM or sheet, and drafts the reply.</p>
+      <div class="win" id="win-build">
+        <h4>Shared inbox</h4>
+        <blockquote>My order 4417 arrived broken. Can I get my money back?</blockquote>
+        <ul class="ticks"><li>Found order 4417, $42</li><li>Checked your refund rule: under 30 days</li><li>Wrote the reply</li></ul>
+        <div class="gate"><p role="status" tabindex="-1">It wants to refund $42. Your call.</p><div class="actions"><button type="button" class="solid" data-say="Refunded, reply sent, sheet updated.">Approve</button><button type="button" data-say="Nothing sent. It passed the email to your team.">Refuse</button></div></div>
+      </div>
+    </div>
+    <div class="offer">
+      <h3><button type="button">Fix the one you have</button></h3>
+      <p>It loses its place, sends things twice, or nobody can tell when it breaks. I add recovery, approvals and tests that catch it.</p>
+      <div class="win" id="win-fix">
+        <h4>Six invoices to send</h4>
+        <div class="lane"><p>Before</p><ol></ol></div>
+        <div class="lane"><p>After</p><ol></ol></div>
+        <p role="status" id="tally">Crash it halfway and see who gets billed twice.</p>
+        <div class="actions"><button type="button" class="solid" id="crash">Crash both</button></div>
+      </div>
+    </div>
+    <div class="offer">
+      <h3><button type="button">Connect AI to your systems</button></h3>
+      <p>Let your team ask your data questions in plain English. It can look things up, but it can't delete or change anything.</p>
+      <div class="win" id="win-door">
+        <h4>Ask the database</h4>
+        <div class="actions"><button type="button" data-sql="SELECT count(*) FROM orders WHERE shipped = today" data-ok="1" data-say="Allowed. It can look.">What shipped today?</button><button type="button" data-sql="DELETE FROM orders WHERE year &lt; 2024" data-say="Stopped at the door. It can't change anything.">Delete the old orders</button></div>
+        <div class="door"><code>Pick a question above</code><i></i></div>
+        <p role="status">The AI asks. The door decides.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <section class="how" data-bg="#FFD8C9" aria-labelledby="how-title">
+    <div class="top"><h2 id="how-title">How a project goes</h2><a class="button solid" href="#contact">Tell me about your project</a></div>
+    <ol class="stairs">
+      <li><b>You show me the mess</b><span>A few real examples of the work, and the tools it touches.</span></li>
+      <li><b>We agree a fixed price</b><span>You know what you get and what it costs before I start.</span></li>
+      <li><b>You watch it work</b><span>I show it running on your examples early, then finish the hard cases.</span></li>
+      <li><b>You own it</b><span>The code is yours, with notes on how to run it.</span></li>
+    </ol>
+    <i class="marble" id="roller"></i>
+  </section>
+
+  <section id="work" class="work" data-bg="#DAD2FF" aria-labelledby="work-title">
+    <h2 id="work-title">More things I made. Try them.</h2>
+  </section>
+
+  <div class="pin" data-bg="#DAD2FF">
+  <article class="scene orbis">
+    <div class="say">
+      <h3>Orbis</h3>
+      <p>Notes, drawings, boards and slides in one plain folder that you and your coding agents can both read. A desktop app in Rust.</p>
+      <div class="pick" role="group" aria-label="Pictures of Orbis">
+        <button type="button" aria-pressed="true" data-pic="write">Write</button><button type="button" aria-pressed="false" data-pic="draw">Draw</button><button type="button" aria-pressed="false" data-pic="board">Plan</button><button type="button" aria-pressed="false" data-pic="present">Present</button>
+      </div>
+      <p class="links"><a href="https://github.com/aman99dex/orbis/releases/latest">Download it</a> <a href="https://github.com/aman99dex/orbis">Code on GitHub</a></p>
+    </div>
+    <div class="screen"><img id="orbis-pic" src="/orbis/write.webp" width="1600" height="1000" alt="Orbis: a note with a table, tasks and a diagram" loading="lazy"></div>
+  </article>
+  </div>
+
+  <div class="pin" data-bg="#C9EFDB">
+  <article class="scene obligo">
+    <div class="say">
+      <h3>Obligo</h3>
+      <p>The same Redis can be fine as your cache and a legal problem as your product. This licence scanner asks how you use it first.</p>
+      <p class="links"><a href="https://pypi.org/project/obligo/">Install from PyPI</a> <a href="https://github.com/aman99dex/Obligo">Code on GitHub</a></p>
+    </div>
+    <div class="ask">
+      <fieldset><legend>Which Redis?</legend><label><input type="radio" name="redis" value="7.4" checked><span>7.4</span></label><label><input type="radio" name="redis" value="7.2"><span>7.2</span></label></fieldset>
+      <fieldset><legend>What for?</legend><label><input type="radio" name="use" value="cache" checked><span>My app's cache</span></label><label><input type="radio" name="use" value="sell"><span>Selling hosted Redis</span></label></fieldset>
+      <p id="ruling" role="status"><b>Fine.</b> <span>Nothing critical. Ship it.</span></p>
+    </div>
+    <div class="road" aria-hidden="true"><i class="marble"></i><i class="post"></i><i class="arm"></i></div>
+  </article>
+  </div>
+
+  <div class="pin" data-bg="#FFD0E1">
+  <article class="scene relay">
+    <div class="say">
+      <h3>RelayMesh</h3>
+      <p>An encrypted Android messenger for when there is no signal. Strangers' phones carry your message and can't read it.</p>
+      <p id="hops" aria-live="off">Drag the phones around. Break the chain.</p>
+      <div class="pick"><button type="button" id="mix">Move everyone</button></div>
+      <p class="links"><a href="https://github.com/aman99dex/relaymesh">Code on GitHub</a></p>
+      <p class="note">This is a toy version. The app is tested in CI, not yet on physical phones.</p>
+    </div>
+    <svg id="mesh" role="img" aria-label="Phones passing a sealed message from you to a friend"></svg>
+  </article>
+  </div>
+
+  <div class="pin" data-bg="#CBE2FF">
+  <article class="scene p2p">
+    <div class="say">
+      <h3>p2p</h3>
+      <p>Read someone a short code and send them a folder. Anyone in between sees only noise. Written in Go.</p>
+      <p class="links"><a href="https://github.com/aman99dex/Decentralised-P2P-File-Sharing">Code on GitHub</a></p>
+      <p class="note">This box really encrypts, in your browser. The app does it between two computers.</p>
+    </div>
+    <div class="wire">
+      <label>You type<input id="plain" maxlength="60" value="Meet me at the flag" autocomplete="off" spellcheck="false"></label>
+      <div class="middle">Anyone in between sees<output id="noise" aria-live="off" for="plain"></output></div>
+      <div>They read<output id="read" aria-live="off" for="plain"></output></div>
+    </div>
+  </article>
+  </div>
+
+  <section id="about" class="about" data-bg="#FFE8A3" aria-labelledby="about-title">
     <h2 id="about-title">Anyone can demo an agent. I build the ones you can leave alone.</h2>
     <div class="cols">
-      <p>At work I co-own an in-house agent framework and build an AI product end to end, from LangGraph and Kafka to the React screens on top.</p>
+      <p>At work I build an AI product from start to finish, and co-own the agent framework under it.</p>
       <p>On my own time I take apart the things that go wrong with agents and build the fix, usually from scratch and always with tests that try to break it. I also contribute to cloud-native and AI infrastructure projects.</p>
     </div>
-    <h3 class="how">What I work with</h3>
-    <dl class="tools">
-      <div><dt>Agents</dt><dd>LangGraph, LangChain, MCP, Temporal, Claude, OpenAI, Bedrock, Ollama, gVisor</dd></div>
-      <div><dt>Backend</dt><dd>Python, Go, FastAPI, Pydantic, Kafka, Redis, SQS, Kotlin</dd></div>
-      <div><dt>Data</dt><dd>Postgres, pgvector, MongoDB, DocumentDB, MySQL, SQLite, S3, Neo4j</dd></div>
-      <div><dt>Cloud</dt><dd>AWS ECS, CodeBuild, CloudWatch, Docker, Kong, nginx, GitHub Actions</dd></div>
-      <div><dt>Frontend</dt><dd>TypeScript, React, Next.js, Vite, Tailwind, TanStack, Auth0</dd></div>
-      <div><dt>Quality</dt><dd>pytest, Hypothesis, Playwright, OpenTelemetry, Grafana, Prometheus, Jaeger</dd></div>
+    <h3>What I work with</h3>
+    <dl class="keys">
+      <div><dt>Agents</dt><dd><span>LangGraph</span> <span>LangChain</span> <span>MCP</span> <span>Temporal</span> <span>Claude</span> <span>OpenAI</span> <span>Bedrock</span> <span>Ollama</span> <span>gVisor</span></dd></div>
+      <div><dt>Backend</dt><dd><span>Python</span> <span>Go</span> <span>FastAPI</span> <span>Pydantic</span> <span>Kafka</span> <span>Redis</span> <span>SQS</span> <span>Kotlin</span></dd></div>
+      <div><dt>Data</dt><dd><span>Postgres</span> <span>pgvector</span> <span>MongoDB</span> <span>DocumentDB</span> <span>MySQL</span> <span>SQLite</span> <span>S3</span> <span>Neo4j</span></dd></div>
+      <div><dt>Cloud</dt><dd><span>AWS ECS</span> <span>CodeBuild</span> <span>CloudWatch</span> <span>Docker</span> <span>Kong</span> <span>nginx</span> <span>GitHub Actions</span></dd></div>
+      <div><dt>Frontend</dt><dd><span>TypeScript</span> <span>React</span> <span>Next.js</span> <span>Vite</span> <span>Tailwind</span> <span>TanStack</span> <span>Auth0</span></dd></div>
+      <div><dt>Quality</dt><dd><span>pytest</span> <span>Hypothesis</span> <span>Playwright</span> <span>OpenTelemetry</span> <span>Grafana</span> <span>Prometheus</span> <span>Jaeger</span></dd></div>
     </dl>
   </section>
+  </div>
 </main>
 
-<dialog id="game" aria-labelledby="game-title">
+<dialog id="game" data-lenis-prevent aria-labelledby="game-title">
   <div class="hud">
     <p class="clock"><b id="left">90</b> <span>seconds left</span></p>
     <progress id="course" max="1" value="0" aria-label="How far the agent has got"></progress>
@@ -168,7 +251,7 @@
 </dialog>
 
 <footer id="contact">
-  <div class="wrap">
+  <div class="panel">
     <h2>Say hello</h2>
     <p class="lede">For a project, tell me what should run by itself and which tools it has to work with.</p>
     <ul>

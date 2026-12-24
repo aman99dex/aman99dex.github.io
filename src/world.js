@@ -412,17 +412,18 @@ export function createWorld(canvas) {
 
   // Slow graphics get fewer pixels instead of fewer frames
   function pace(ms) {
-    slow += ms > 24 ? 1 : 0;
+    slow += ms > 20 ? 1 : 0;
     if (++seen < 45) return;
-    if (slow > 25 && sharp > .55) { sharp *= .8; resize(); }
+    if (slow > 15 && sharp > .55) { sharp *= .8; resize(); }
     seen = slow = 0;
   }
 
   // play: the game's current effect as { name, k }, or {} between effects. Left out while scrolling.
-  function frame(progress, time, play) {
+  // far: 0 to 1, the pulled-back view behind the contact details.
+  function frame(progress, time, play, far = 0) {
     const i = clamp(Math.floor(progress), 0, RUN.length - 1), u = clamp(progress - i), here = chapters[i];
     // Neighbours need one update too, so their props rest in the right state
-    chapters.forEach((c, n) => { if (Math.abs(n - i) === 1) c.update(n < i ? 1 : 0, time); c.g.visible = Math.abs(n - i) <= 2; c.light.color.copy(progress >= n - .02 ? lit : unlit); });
+    chapters.forEach((c, n) => { if (Math.abs(n - i) === 1) c.update(n < i ? 1 : 0, time); c.g.visible = Math.abs(n - i) <= (far ? 3 : 2); c.light.color.copy(progress >= n - .02 ? lit : unlit); });
     const at = here.update(u, time);
     marble.position.set(at.s, (at.abs ?? heightAt(here.run.pts, at.s) + at.y) + R, at.t ?? 0);
     here.g.localToWorld(marble.position);
@@ -467,7 +468,7 @@ export function createWorld(canvas) {
     if (!placed) look.copy(target); else look.lerp(target, .14);
     placed = true;
 
-    const size = view.short ? 21 : view.narrow ? 19 : 15.5, half = size / 2, wide = half * view.w / view.h;
+    const size = (view.short ? 21 : view.narrow ? 19 : 15.5) * (1 + .6 * far), half = size / 2, wide = half * view.w / view.h;
     const px = play || view.narrow ? .5 : .7, py = play ? .48 : view.short ? .32 - .07 * Math.min(progress, 1) : view.narrow ? .34 : .54;
     const sx = (px - .5) * 2 * wide, sy = (.5 - py) * 2 * half;
     Object.assign(camera, { left: -wide - sx, right: wide - sx, top: half - sy, bottom: -half - sy });
@@ -479,6 +480,7 @@ export function createWorld(canvas) {
 
     const next = chapters[Math.min(i + 1, RUN.length - 1)];
     bg.copy(here.bg).lerp(next.bg, ease(seg(u, .72, .84)));
+    if (far) bg.set(YELLOW);
     shared.uBg.value.copy(bg);
     shared.uTop.value = look.y;
     const px1 = renderer.getPixelRatio();
@@ -491,6 +493,10 @@ export function createWorld(canvas) {
     // Both visible panels take the text colour that suits the background right now
     return { bg: `#${bg.getHexString()}`, text: bg.r * .2126 + bg.g * .7152 + bg.b * .0722 > .2 ? INK : WHITE };
   }
+
+  // Draw everything once now, so nothing has to be prepared mid-scroll
+  chapters.forEach((c) => { c.g.visible = true; });
+  renderer.compile(scene, camera);
 
   return {
     resize, frame, pace,

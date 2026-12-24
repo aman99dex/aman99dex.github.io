@@ -33,7 +33,7 @@ function sound(kind) {
   })[kind]();
 }
 
-export function setupGame(world, canvas, clock) {
+export function setupGame(world, canvas, clock, lenis) {
   const dialog = $("game"), left = $("left"), course = $("course"), news = $("news");
   let game = null, open = false, ended = 0, chapter = 0, snap = null;
 
@@ -56,7 +56,8 @@ export function setupGame(world, canvas, clock) {
   function enter() {
     if (open) return;
     open = true;
-    scrollTo({ top: 0, behavior: "instant" });
+    lenis?.stop();
+    scrollTo(0, 0);
     document.documentElement.classList.add("playing");
     game = null;
     show("intro");
@@ -149,14 +150,14 @@ export function setupGame(world, canvas, clock) {
   $("share").addEventListener("click", share);
   $("picture").addEventListener("click", picture);
   $("leave").addEventListener("click", () => dialog.close());
-  $("tell").addEventListener("click", () => dialog.close());
+  $("tell").addEventListener("click", () => { dialog.close(); });
   $("sound").addEventListener("click", (e) => {
     loud = !loud;
     e.currentTarget.textContent = loud ? "Sound on" : "Sound off";
     e.currentTarget.setAttribute("aria-pressed", loud);
     sound("checkpoint");
   });
-  dialog.addEventListener("close", () => { open = false; game = null; world.settle(); document.documentElement.classList.remove("playing"); });
+  dialog.addEventListener("close", () => { open = false; lenis?.start(); game = null; world.settle(); document.documentElement.classList.remove("playing"); $("play").focus({ preventScroll: true }); });
   dialog.addEventListener("pointerdown", (e) => { if (e.target === dialog && world.hits(e.clientX, e.clientY)) use("smash"); });
   dialog.addEventListener("keydown", (e) => { const n = names[e.key - 1]; if (n && !e.repeat) use(n); });
   if (new URLSearchParams(location.search).has("play")) enter();
