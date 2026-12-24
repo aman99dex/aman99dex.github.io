@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aman Gupta, AI agent engineer</title>
+<meta name="description" content="Aman Gupta builds AI agents that take a crash and keep going: durable runs, human approval, sandboxes, memory and evals, in Python and Go.">
+<meta name="theme-color" content="#FFC21F">
+<link rel="canonical" href="https://aman99dex.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aman99dex.github.io/">
+<meta property="og:title" content="Aman Gupta, AI agent engineer">
+<meta property="og:description" content="I build AI agents that take a crash and keep going.">
+<meta property="og:image" content="https://aman99dex.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="run.js" defer></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Aman Gupta</h1>
+    <p class="lede">I build AI agents that take a crash and keep going.</p>
+
+    <section class="run" aria-label="Demo: an agent run you can kill">
+      <svg id="track" role="img" aria-label="Progress of an agent run through research, code, test, review, your approval and a Git branch"></svg>
+      <div class="controls">
+        <button id="kill" type="button" class="kill">Kill the worker</button>
+        <button id="approve" type="button" class="approve" aria-disabled="true">Approve the code</button>
+        <p id="status">This is a simulated run. Kill it whenever you like.</p>
+      </div>
+      <noscript><p>With JavaScript on, this is an agent run you can kill. It restarts from its last saved step.</p></noscript>
+    </section>
+    <p class="source">Simulated here, real in <a href="https://github.com/aman99dex/durable-agent-team">Durable Agent Team</a>.</p>
+  </div>
+</header>
+
+<main>
+  <section class="wrap about" aria-labelledby="about">
+    <h2 id="about">Anyone can demo an agent. I build the ones you can leave alone with a customer, a database and a budget.</h2>
+    <div class="cols">
+      <p>At work I co-own an in-house agent framework and build an AI collections product end to end. Its agents read the inbox, pick up the phone, chase the overdue invoice, reconcile the payment and sync the ERP. I work on every layer, from LangGraph and Kafka to the React screens on top.</p>
+      <p>On my own time I take apart the things that go wrong with AI agents and build the fix, usually from scratch and always with tests that try to break it. I also contribute to cloud-native and AI infrastructure projects.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="trouble">
+    <h2 id="trouble">The trouble with your agent</h2>
+    <ul class="troubles">
+      <li>
+        <h3>It crashes.</h3>
+        <div>
+          <h4><a href="https://github.com/aman99dex/durable-agent-team">Durable Agent Team</a></h4>
+          <p>Three agents research, write and review code, and a human signs it off. Kill the worker mid-review and another repeats only that step. An approval counts only for the exact code you saw.</p>
+          <p class="proof">Proof: <a href="https://github.com/aman99dex/durable-agent-team/blob/main/tests/test_durability.py"><code>test_killed_worker_continues_at_the_same_node</code></a></p>
+          <p class="tech">Python, Temporal, LangGraph</p>
+        </div>
+      </li>
+      <li>
+        <h3>It spends money.</h3>
+        <div>
+          <h4><a href="https://github.com/aman99dex/agent-approval-gate">Agent Approval Gate</a></h4>
+          <p>The agent stops before a risky action, asks a human on Slack, and carries on days later from the same step. Editing the audit log breaks its hash chain.</p>
+          <p class="proof">Proof: <a href="https://github.com/aman99dex/agent-approval-gate/blob/main/tests/test_gate.py"><code>test_double_approve_sends_once</code></a></p>
+          <p class="tech">Python, LangGraph, SQLite</p>
+        </div>
+      </li>
+      <li>
+        <h3>It runs wild code.</h3>
+        <div>
+          <h4><a href="https://github.com/aman99dex/agent-code-sandbox">Agent Code Sandbox</a></h4>
+          <p>AI-written Python runs in a throwaway gVisor container with no network, no host files and hard limits on everything else. The test suite is a list of escape attempts.</p>
+          <p class="proof">Proof: <a href="https://github.com/aman99dex/agent-code-sandbox/blob/main/tests/test_escape.py"><code>test_escape_is_stopped</code></a></p>
+          <p class="tech">Python, gVisor, Docker</p>
+        </div>
+      </li>
+      <li>
+        <h3>It has your database.</h3>
+        <div>
+          <h4><a href="https://github.com/aman99dex/postgres-mcp-raw">Postgres MCP</a></h4>
+          <p>An MCP server written straight on JSON-RPC, with no SDK. A read-only agent can't write even if every check in my code fails, because Postgres itself says no.</p>
+          <p class="proof">Proof: <a href="https://github.com/aman99dex/postgres-mcp-raw/blob/main/internal/pg/store_test.go"><code>TestReaderLoginIsTheBoundary</code></a></p>
+          <p class="tech">Go, Postgres, MCP</p>
+        </div>
+      </li>
+      <li>
+        <h3>It forgets.</h3>
+        <div>
+          <h4><a href="https://github.com/aman99dex/Agentic_Memory">Agentic Memory</a></h4>
+          <p>Saves every turn, replaces facts that changed while keeping their history, and never mixes up two projects. Runs on one SQLite file, or as a service on Postgres.</p>
+          <p class="proof">Proof: <a href="https://github.com/aman99dex/Agentic_Memory/blob/main/tests/test_store.py"><code>test_supersede_keeps_history</code></a></p>
+          <p class="tech">Python, pgvector, SQLite, MCP</p>
+        </div>
+      </li>
+      <li>
+        <h3>It skips steps.</h3>
+        <div>
+          <h4><a href="https://github.com/aman99dex/trajectory-eval-gate">Trajectory Eval Gate</a></h4>
+          <p>Fails the pull request when an agent skips an approval or reorders its steps, even if the final answer still looks perfect. A command line tool and a GitHub Action.</p>
+          <p class="proof">Proof: <a href="https://github.com/aman99dex/trajectory-eval-gate/blob/main/examples/refund_agent/BROKEN.md">three broken agents it catches</a></p>
+          <p class="tech">Python, GitHub Actions</p>
+        </div>
+      </li>
+      <li>
+        <h3>It burns cash.</h3>
+        <div>
+          <h4><a href="https://github.com/aman99dex/llm-cost-gateway">LLM Cost Gateway</a></h4>
+          <p>Routes, caches, breaks circuits and prices every request behind an OpenAI-compatible API. Then I measured what routing really saves. With a cheap model, not much.</p>
+          <p class="proof">Proof: <a href="https://github.com/aman99dex/llm-cost-gateway#does-routing-save-money">the numbers, including the bad ones</a></p>
+          <p class="tech">Go, OpenTelemetry</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap" aria-labelledby="also">
+    <h2 id="also">Also built, no cloud required</h2>
+    <div class="orbis">
+      <a href="https://github.com/aman99dex/orbis" tabindex="-1" aria-hidden="true"><img src="orbis.png" alt="" loading="lazy"></a>
+      <div>
+        <h3><a href="https://github.com/aman99dex/orbis">Orbis</a></h3>
+        <p>One desktop app for notes, drawings, PDFs and slides that you and your coding agents can both read. Everything stays in a plain folder on your machine, with an MCP server built in.</p>
+        <p class="tech">Rust, Tauri, MCP</p>
+        <p><a href="https://github.com/aman99dex/orbis/releases/latest">Download for Windows, macOS or Linux</a></p>
+      </div>
+    </div>
+    <div class="others">
+      <div>
+        <h3><a href="https://github.com/aman99dex/Obligo">Obligo</a></h3>
+        <p>A licence scanner that asks how you deploy before it tells you what is wrong. The same Redis can be fine as your cache and a problem as your product. <a href="https://pypi.org/project/obligo/">On PyPI</a>.</p>
+        <p class="tech">Python</p>
+      </div>
+      <div>
+        <h3><a href="https://github.com/aman99dex/relaymesh">RelayMesh</a></h3>
+        <p>An encrypted Android messenger that hops from phone to phone when there is no signal. Tested in CI, not yet on physical phones.</p>
+        <p class="tech">Kotlin</p>
+      </div>
+      <div>
+        <h3><a href="https://github.com/aman99dex/Decentralised-P2P-File-Sharing">p2p</a></h3>
+        <p>Send a folder by reading someone a short code. The two computers connect directly when they can, and a relay in between sees only ciphertext.</p>
+        <p class="tech">Go</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="tools">
+    <h2 id="tools">What I work with</h2>
+    <dl class="tools">
+      <div><dt>Agents</dt><dd>LangGraph, LangChain, MCP, Temporal, Claude, OpenAI, Bedrock, Ollama, gVisor</dd></div>
+      <div><dt>Backend</dt><dd>Python, Go, FastAPI, Pydantic, Kafka, Redis, SQS, Kotlin</dd></div>
+      <div><dt>Data</dt><dd>Postgres, pgvector, MongoDB, DocumentDB, MySQL, SQLite, S3, Neo4j</dd></div>
+      <div><dt>Cloud</dt><dd>AWS ECS, CodeBuild, CloudWatch, Docker, Kong, nginx, GitHub Actions</dd></div>
+      <div><dt>Frontend</dt><dd>TypeScript, React, Next.js, Vite, Tailwind, TanStack, Auth0</dd></div>
+      <div><dt>Quality</dt><dd>pytest, Hypothesis, Playwright, OpenTelemetry, Grafana, Prometheus, Jaeger</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Come argue with me about agents</h2>
+    <ul>
+      <li><a href="mailto:kumarguptaaman896@gmail.com">kumarguptaaman896@gmail.com</a></li>
+      <li><a href="https://github.com/aman99dex">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/aman-kumar-gupta-2b294930b">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
