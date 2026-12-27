@@ -76,7 +76,7 @@ section { position: relative; padding: clamp(5rem, 11vw, 10rem) var(--gutter); }
 .pick button { padding: .8rem 1.15rem; }
 .pick [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-.orbis { padding-right: 0; }
+.orbis, .night { padding-right: 0; }
 .screen { perspective: 1600px; }
 .screen img { display: block; width: 118%; height: auto; border-radius: 16px; transform-origin: 0 60%; transform: rotateY(calc(var(--in, 1) * -14deg - 8deg)) rotateX(calc((1 - var(--in, 1)) * 38deg + 3deg)) translateY(calc((1 - var(--in, 1)) * 30%)); }
 
@@ -248,6 +248,8 @@ kbd { font: 900 1.6rem/1 var(--display); opacity: .75; }
   .road .marble { --d: 3.5rem; }
   .no .road .marble { animation-name: bounce-near; }
   .screen img { width: 150%; }
+  .night .screen img { width: 112%; }
+  .orbis .say, .night .say { padding-right: var(--gutter); }
   .say > p:not(.note), .cols { font-size: 1.1875rem; }
   #ruling { min-height: 17rem; }
   #ruling b { font-size: 27vw; }
