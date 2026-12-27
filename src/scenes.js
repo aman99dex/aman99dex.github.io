@@ -7,13 +7,19 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia
 const seen = (el, run, rootMargin = "0px") => new IntersectionObserver(([e]) => run(e.isIntersecting), { rootMargin }).observe(el);
 const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? 0 : ms));
 
-// Orbis: four real screenshots
-const pic = $("#orbis-pic"), about = { write: "a note with a table, tasks and a diagram", draw: "a drawing", board: "notes on a board, in columns by status", present: "a note shown as slides" };
-for (const b of $$("[data-pic]")) b.addEventListener("click", () => {
-  pic.src = `/orbis/${b.dataset.pic}.webp`;
-  pic.alt = `Orbis: ${about[b.dataset.pic]}`;
-  for (const o of $$("[data-pic]")) o.setAttribute("aria-pressed", o === b);
-});
+// Orbis and Night Post: real screenshots
+const about = {
+  orbis: { name: "Orbis", write: "a note with a table, tasks and a diagram", draw: "a drawing", board: "notes on a board, in columns by status", present: "a note shown as slides" },
+  night: { name: "Night Post", graphics: "Python code beside a lit post office in a dark valley", trading: "letters flying over the valley while code follows an exchange", embedded: "a yard of machines that the code keeps running" },
+};
+for (const scene in about) {
+  const pic = $(`.${scene} .screen img`), all = $$(`.${scene} [data-pic]`);
+  for (const b of all) b.addEventListener("click", () => {
+    pic.src = `/${scene}/${b.dataset.pic}.webp`;
+    pic.alt = `${about[scene].name}: ${about[scene][b.dataset.pic]}`;
+    for (const o of all) o.setAttribute("aria-pressed", o === b);
+  });
+}
 
 // Obligo: the answers come from its README
 const obligo = $(".obligo");
@@ -171,7 +177,7 @@ obligo.addEventListener("change", () => {
 
 // Things tied to the scroll position
 {
-  const orbis = $(".orbis").parentElement, track = $(".offers"), offers = $$(".offer"), how = $(".how"), steps = $$(".stairs li"), ball = $("#roller"), paper = $("#paper"), tones = $$("[data-bg]");
+  const screens = $$(".orbis, .night").map((e) => e.parentElement), track = $(".offers"), offers = $$(".offer"), how = $(".how"), steps = $$(".stairs li"), ball = $("#roller"), paper = $("#paper"), tones = $$("[data-bg]");
   const panels = $$(".panel, .pin > .scene"), lastPanel = $("#contact .panel");
   const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
   const blend = (a, b, k) => mix(mix(a, b, k), [255, 255, 255], 2.4 * k * (1 - k)); // through light, or yellow into blue turns khaki
@@ -179,7 +185,7 @@ obligo.addEventListener("change", () => {
   function place() {
     due = false;
     const vh = innerHeight, still = calm.matches;
-    orbis.style.setProperty("--in", still ? 1 : clamp(1 - orbis.getBoundingClientRect().top / vh));
+    for (const s of screens) s.style.setProperty("--in", still ? 1 : clamp(1 - s.getBoundingClientRect().top / vh));
     if (!narrow.matches) {
       const r = track.getBoundingClientRect(), n = Math.min(2, Math.floor(clamp(-r.top / (r.height - vh)) * 3));
       offers.forEach((o, i) => o.classList.toggle("on", i === n));
